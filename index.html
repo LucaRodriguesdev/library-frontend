@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BibliotecaAPI — Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #0e0f0f;
+    --surface:   #161818;
+    --panel:     #1e2020;
+    --border:    #2c2f2f;
+    --gold:      #c9943a;
+    --gold-dim:  #8a6324;
+    --cream:     #e8dfc8;
+    --muted:     #7a7d7d;
+    --danger:    #b04040;
+    --success:   #4a8a5a;
+    --text:      #d8d3c8;
+    --radius:    6px;
+    --shadow:    0 4px 24px rgba(0,0,0,.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: .02em;
+  }
+  .logo span { color: var(--gold); }
+
+  .nav-tabs {
+    display: flex; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .nav-tab {
+    padding: .45rem 1.4rem;
+    cursor: pointer;
+    font-size: .85rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    transition: all .2s;
+  }
+  .nav-tab:hover { color: var(--cream); }
+  .nav-tab.active { background: var(--gold); color: #0e0f0f; font-weight: 500; }
+
+  .header-right { display: flex; align-items: center; gap: .8rem; }
+  .api-status {
+    display: flex; align-items: center; gap: .4rem;
+    font-size: .75rem; color: var(--muted); letter-spacing: .04em;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border);
+    transition: background .3s;
+  }
+  .status-dot.ok      { background: var(--success); }
+  .status-dot.error   { background: var(--danger); }
+
+  .btn-settings {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); padding: .4rem .9rem;
+    border-radius: var(--radius); cursor: pointer;
+    font-size: .8rem; font-family: inherit;
+    transition: all .2s; letter-spacing: .04em;
+  }
+  .btn-settings:hover { border-color: var(--gold); color: var(--gold); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* ── Section header ── */
+  .section-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .section-title em { color: var(--gold); font-style: italic; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .5rem 1.2rem; border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif; font-size: .85rem;
+    cursor: pointer; border: none; transition: all .18s;
+    font-weight: 400; letter-spacing: .03em;
+  }
+  .btn-primary { background: var(--gold); color: #0e0f0f; }
+  .btn-primary:hover { background: #e0a83f; }
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--gold-dim); color: var(--cream); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #c44a4a; }
+  .btn-sm { padding: .3rem .75rem; font-size: .78rem; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ── Search bar ── */
+  .search-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    display: flex; gap: .8rem; flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+  }
+  .field-group { display: flex; flex-direction: column; gap: .3rem; flex: 1; min-width: 140px; }
+  .field-group label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  input, select {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: .45rem .8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+  }
+  input:focus, select:focus { border-color: var(--gold-dim); }
+  select option { background: var(--panel); }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--panel); }
+  th {
+    text-align: left; padding: .7rem 1rem;
+    font-size: .72rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    font-weight: 500; border-bottom: 1px solid var(--border);
+  }
+  td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); font-size: .88rem; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(201,148,58,.04); }
+  .actions { display: flex; gap: .4rem; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block;
+    padding: .2rem .6rem;
+    border-radius: 100px;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .badge-ficcao    { background: #1e2a3a; color: #6aacda; }
+  .badge-fantasia  { background: #2a1e3a; color: #ac6ada; }
+  .badge-misterio  { background: #1a1e2a; color: #6a8ada; }
+  .badge-romance   { background: #3a1e2a; color: #da6a9a; }
+  .badge-biografia { background: #2a2a1e; color: #c8c26a; }
+  .badge-ciencia   { background: #1e3a2a; color: #6ada9a; }
+
+  /* ── Pagination ── */
+  .pagination {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: .6rem; margin-top: 1rem; font-size: .83rem; color: var(--muted);
+  }
+  .page-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: .3rem .7rem; border-radius: var(--radius);
+    cursor: pointer; font-size: .82rem; font-family: inherit;
+    transition: all .18s;
+  }
+  .page-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  .page-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .page-btn.active { background: var(--gold); color: #0e0f0f; border-color: var(--gold); }
+
+  /* ── Empty / Loading ── */
+  .state-msg {
+    text-align: center; padding: 3rem; color: var(--muted);
+    font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic;
+  }
+  .loader {
+    display: inline-block; width: 20px; height: 20px;
+    border: 2px solid var(--border); border-top-color: var(--gold);
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Toast ── */
+  #toast-container {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    display: flex; flex-direction: column; gap: .5rem; z-index: 9999;
+  }
+  .toast {
+    padding: .7rem 1.2rem; border-radius: var(--radius);
+    font-size: .85rem; font-weight: 400;
+    animation: toastIn .3s ease;
+    max-width: 320px; box-shadow: var(--shadow);
+  }
+  .toast-success { background: var(--success); color: #fff; }
+  .toast-error   { background: var(--danger); color: #fff; }
+  @keyframes toastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+  /* ── Modal ── */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 500; padding: 1rem;
+    animation: fadeIn .2s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 100%; max-width: 520px;
+    box-shadow: var(--shadow);
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
+  .modal-header {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 600; color: var(--cream);
+  }
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.3rem; cursor: pointer; line-height: 1;
+    padding: .2rem .4rem;
+  }
+  .modal-close:hover { color: var(--cream); }
+  .modal-body { padding: 1.5rem; }
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: .6rem;
+  }
+  .form-grid { display: grid; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-field { display: flex; flex-direction: column; gap: .35rem; }
+  .form-label {
+    font-size: .72rem; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .error-msg { color: #e06060; font-size: .78rem; margin-top: .2rem; }
+
+  /* ── Autor Select dentro do form de Livro ── */
+  .autor-select-wrap { position: relative; }
+  .autor-results {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
+    background: var(--panel);
+    border: 1px solid var(--gold-dim);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    max-height: 180px; overflow-y: auto;
+  }
+  .autor-result-item {
+    padding: .5rem .8rem; cursor: pointer; font-size: .85rem;
+    transition: background .15s;
+  }
+  .autor-result-item:hover { background: rgba(201,148,58,.1); color: var(--cream); }
+  .autor-result-item .autor-nac { color: var(--muted); font-size: .75rem; margin-left: .4rem; }
+
+  /* ── Settings ── */
+  .settings-desc { font-size: .82rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
+  .token-hint { font-size: .75rem; color: var(--muted); margin-top: .3rem; }
+
+  /* ── Demo Login ── */
+  .btn-demo {
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    padding: .4rem .9rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: .8rem;
+    font-family: inherit;
+    transition: all .2s;
+    letter-spacing: .04em;
+  }
+  .btn-demo:hover { background: rgba(201,148,58,.12); border-color: var(--gold); }
+  .btn-demo:disabled { opacity: .5; cursor: not-allowed; }
+  .user-badge {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .78rem; color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    padding: .3rem .8rem;
+    border-radius: var(--radius);
+  }
+  .user-badge .logout-btn {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: .85rem; padding: 0 0 0 .3rem;
+    transition: color .2s;
+  }
+  .user-badge .logout-btn:hover { color: var(--danger); }
+  .demo-info {
+    background: rgba(201,148,58,.07);
+    border: 1px solid var(--gold-dim);
+    border-radius: var(--radius);
+    padding: .8rem 1rem;
+    margin-bottom: 1.2rem;
+    font-size: .82rem;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+  .demo-info strong { color: var(--gold); }
+
+  /* ── Confirm dialog ── */
+  .confirm-msg { color: var(--text); font-size: .9rem; margin-bottom: .3rem; }
+  .confirm-sub { color: var(--muted); font-size: .82rem; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr; }
+    header { padding: 0 1rem; }
+    .logo { font-size: 1.3rem; }
+    .api-status { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Biblio<span>API</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('autores')">Autores</button>
+    <button class="nav-tab" onclick="switchTab('livros')">Livros</button>
+  </div>
+  <div class="header-right">
+    <div class="api-status">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-label">—</span>
+    </div>
+    <div id="auth-area">
+      <button class="btn-demo" id="btn-demo-login" onclick="openDemoLogin()">▶ Entrar como Demo</button>
+    </div>
+    <button class="btn-settings" onclick="openSettings()">⚙ Configurar</button>
+  </div>
+</header>
+
+<main>
+  <!-- AUTORES -->
+  <section id="tab-autores">
+    <div class="section-header">
+      <h1 class="section-title">Autores <em>cadastrados</em></h1>
+      <button class="btn btn-primary" onclick="openAutorForm()">+ Novo Autor</button>
+    </div>
+
+    <div class="search-bar">
+      <div class="field-group">
+        <label>Nome</label>
+        <input id="a-nome" type="text" placeholder="Buscar por nome…" onkeydown="if(event.key==='Enter')buscarAutores()" />
+      </div>
+      <div class="field-group">
+        <label>Nacionalidade</label>
+        <input id="a-nac" type="text" placeholder="Ex: Brasileiro" onkeydown="if(event.key==='Enter')buscarAutores()" />
+      </div>
+      <button class="btn btn-ghost" onclick="buscarAutores()">Buscar</button>
+      <button class="btn btn-ghost" onclick="limparAutores()">Limpar</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Nascimento</th>
+            <th>Nacionalidade</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="autores-body">
+          <tr><td colspan="4" class="state-msg">Clique em "Buscar" para carregar os autores.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LIVROS -->
+  <section id="tab-livros" style="display:none">
+    <div class="section-header">
+      <h1 class="section-title">Livros <em>do acervo</em></h1>
+      <button class="btn btn-primary" onclick="openLivroForm()">+ Novo Livro</button>
+    </div>
+
+    <div class="search-bar">
+      <div class="field-group">
+        <label>Título</label>
+        <input id="l-titulo" type="text" placeholder="Título do livro…" onkeydown="if(event.key==='Enter')buscarLivros(0)" />
+      </div>
+      <div class="field-group">
+        <label>ISBN</label>
+        <input id="l-isbn" type="text" placeholder="ISBN…" onkeydown="if(event.key==='Enter')buscarLivros(0)" />
+      </div>
+      <div class="field-group">
+        <label>Autor</label>
+        <input id="l-autor" type="text" placeholder="Nome do autor…" onkeydown="if(event.key==='Enter')buscarLivros(0)" />
+      </div>
+      <div class="field-group" style="min-width:120px;flex:0">
+        <label>Gênero</label>
+        <select id="l-genero">
+          <option value="">Todos</option>
+          <option>FICCAO</option>
+          <option>FANTASIA</option>
+          <option>MISTERIO</option>
+          <option>ROMANCE</option>
+          <option>BIOGRAFIA</option>
+          <option>CIENCIA</option>
+        </select>
+      </div>
+      <div class="field-group" style="min-width:90px;flex:0">
+        <label>Ano</label>
+        <input id="l-ano" type="number" placeholder="2023" min="1000" max="2099" onkeydown="if(event.key==='Enter')buscarLivros(0)" />
+      </div>
+      <button class="btn btn-ghost" onclick="buscarLivros(0)">Buscar</button>
+      <button class="btn btn-ghost" onclick="limparLivros()">Limpar</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Título</th>
+            <th>ISBN</th>
+            <th>Autor</th>
+            <th>Gênero</th>
+            <th>Publicação</th>
+            <th>Preço</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="livros-body">
+          <tr><td colspan="7" class="state-msg">Clique em "Buscar" para carregar os livros.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="livros-pagination"></div>
+  </section>
+</main>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- MODAL SETTINGS -->
+<div class="overlay" id="modal-settings" style="display:none">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <span class="modal-title">Configurações da API</span>
+      <button class="modal-close" onclick="closeSettings()">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="settings-desc">Defina a URL base da sua API e o token de autenticação Bearer. Estas configurações são salvas localmente no seu navegador.</p>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">URL Base</label>
+          <input id="cfg-url" type="text" placeholder="http://localhost:8080" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Token JWT (Bearer)</label>
+          <input id="cfg-token" type="text" placeholder="eyJhbGciOiJSUzI1NiJ9…" />
+          <span class="token-hint">Cole apenas o token, sem o prefixo "Bearer".</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Salvar e Testar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AUTOR -->
+<div class="overlay" id="modal-autor" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="autor-modal-title">Novo Autor</span>
+      <button class="modal-close" onclick="closeAutorForm()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Nome *</label>
+          <input id="af-nome" type="text" placeholder="Nome completo do autor" />
+          <span class="error-msg" id="af-nome-err"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Data de Nascimento *</label>
+            <input id="af-nasc" type="date" />
+            <span class="error-msg" id="af-nasc-err"></span>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Nacionalidade *</label>
+            <input id="af-nac" type="text" placeholder="Ex: Brasileiro" />
+            <span class="error-msg" id="af-nac-err"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAutorForm()">Cancelar</button>
+      <button class="btn btn-primary" id="autor-submit-btn" onclick="submitAutor()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LIVRO -->
+<div class="overlay" id="modal-livro" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span class="modal-title" id="livro-modal-title">Novo Livro</span>
+      <button class="modal-close" onclick="closeLivroForm()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">ISBN *</label>
+            <input id="lf-isbn" type="text" placeholder="978-85-0000-000-0" />
+            <span class="error-msg" id="lf-isbn-err"></span>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Título *</label>
+            <input id="lf-titulo" type="text" placeholder="Título do livro" />
+            <span class="error-msg" id="lf-titulo-err"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Data de Publicação *</label>
+            <input id="lf-data" type="date" />
+            <span class="error-msg" id="lf-data-err"></span>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Gênero</label>
+            <select id="lf-genero">
+              <option value="">Selecione…</option>
+              <option>FICCAO</option><option>FANTASIA</option>
+              <option>MISTERIO</option><option>ROMANCE</option>
+              <option>BIOGRAFIA</option><option>CIENCIA</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Preço</label>
+            <input id="lf-preco" type="number" step="0.01" min="0" placeholder="49.90" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Autor *</label>
+            <div class="autor-select-wrap">
+              <input id="lf-autor-search" type="text" placeholder="Digite o nome do autor…"
+                     oninput="searchAutores(this.value)" autocomplete="off" />
+              <div class="autor-results" id="autor-results" style="display:none"></div>
+            </div>
+            <input type="hidden" id="lf-autor-id" />
+            <span class="error-msg" id="lf-autor-err"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeLivroForm()">Cancelar</button>
+      <button class="btn btn-primary" id="livro-submit-btn" onclick="submitLivro()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="overlay" id="modal-confirm" style="display:none">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar exclusão</span>
+      <button class="modal-close" onclick="closeConfirm()">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-msg" id="confirm-msg">Tem certeza?</p>
+      <p class="confirm-sub">Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmAction()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DEMO LOGIN -->
+<div class="overlay" id="modal-demo" style="display:none">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <span class="modal-title">Acesso Demo</span>
+      <button class="modal-close" onclick="closeDemoLogin()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="demo-info">
+        Este é um ambiente de <strong>demonstração</strong>. Você pode cadastrar, editar e excluir autores e livros à vontade.
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">URL da API</label>
+          <input id="demo-url" type="text" placeholder="http://localhost:8080" />
+        </div>
+        <div class="form-field" style="margin-top:.2rem">
+          <label class="form-label">Credenciais de demo</label>
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:.6rem .8rem;font-size:.8rem;color:var(--muted);font-family:monospace">
+            client: <strong style="color:var(--cream)">demo-client</strong> &nbsp;/&nbsp; secret: <strong style="color:var(--cream)">demo-secret</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDemoLogin()">Cancelar</button>
+      <button class="btn btn-primary" id="demo-login-btn" onclick="fazerLoginDemo()">▶ Entrar agora</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── Config ─── */
+  let CFG = {
+  url: localStorage.getItem('lib_url') || 'https://libraryapi-production-d42e.up.railway.app',
+  token: localStorage.getItem('lib_token') || ''
+};
+function formatarData(data) {
+  if (!data) return '';
+
+  // se já for string (caso futuro)
+  if (typeof data === 'string') return data;
+
+  // se for array [ano, mes, dia]
+  const [ano, mes, dia] = data;
+
+  return `${dia.toString().padStart(2,'0')}/${mes.toString().padStart(2,'0')}/${ano}`;
+}
+
+/* ─── Demo Login ─── */
+function openDemoLogin() {
+  document.getElementById('demo-url').value = CFG.url;
+  document.getElementById('modal-demo').style.display = 'flex';
+}
+function closeDemoLogin() {
+  document.getElementById('modal-demo').style.display = 'none';
+}
+
+async function fazerLoginDemo() {
+  const url = document.getElementById('demo-url').value.replace(/\/$/, '');
+  if (!url) { toast('Informe a URL da API', 'error'); return; }
+
+  CFG.url = url;
+  localStorage.setItem('lib_url', url);
+
+  const btn = document.getElementById('demo-login-btn');
+  btn.disabled = true;
+  btn.textContent = 'Conectando…';
+
+  try {
+    const res = await fetch(CFG.url + '/oauth2/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': 'Basic ' + btoa('meu-client:123456')
+      },
+      body: 'grant_type=client_credentials'
+    });
+
+    if (!res.ok) {
+      toast('Falha no login: ' + res.status, 'error');
+      return;
+    }
+
+    const data = await res.json();
+    CFG.token = data.access_token;
+    localStorage.setItem('lib_token', CFG.token);
+
+    closeDemoLogin();
+    toast('Login realizado! Bem-vindo 🎉', 'success');
+    atualizarAuthArea(true);
+    await checkStatus();
+
+  } catch(e) {
+    toast('Não foi possível conectar à API. Verifique a URL.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '▶ Entrar agora';
+  }
+}
+function fazerLogout() {
+  CFG.token = '';
+  localStorage.removeItem('lib_token');
+  atualizarAuthArea(false);
+  toast('Sessão encerrada.', 'success');
+  checkStatus();
+}
+
+function atualizarAuthArea(logado) {
+  const area = document.getElementById('auth-area');
+  if (logado) {
+    area.innerHTML = `
+      <div class="user-badge">
+        ✓ Demo ativo
+        <button class="logout-btn" onclick="fazerLogout()" title="Sair">✕</button>
+      </div>`;
+  } else {
+    area.innerHTML = `<button class="btn-demo" id="btn-demo-login" onclick="openDemoLogin()">▶ Entrar como Demo</button>`;
+  }
+}
+
+function openSettings() {
+  document.getElementById('cfg-url').value = CFG.url;
+  document.getElementById('modal-settings').style.display = 'flex';
+}
+function closeSettings() { document.getElementById('modal-settings').style.display = 'none'; }
+async function saveSettings() {
+  CFG.url = document.getElementById('cfg-url').value.replace(/\/$/, '');
+  localStorage.setItem('lib_url', CFG.url);
+  closeSettings();
+  toast('URL salva!', 'success');
+  await checkStatus();
+}
+
+/* ─── Demo Login ─── */
+async function loginDemo() {
+  const btn = document.getElementById('btn-demo-login');
+  btn.disabled = true;
+  btn.textContent = 'Entrando…';
+  try {
+    const res = await fetch(CFG.url + '/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login: 'demo', senha: 'demo123' })
+    });
+    if (!res.ok) {
+      toast('Falha no login demo. Verifique se a API está no ar e o usuário demo existe.', 'error');
+      btn.disabled = false;
+      btn.textContent = '🔑 Entrar como Demo';
+      return;
+    }
+    const data = await res.json();
+    CFG.token = data.access_token;
+    localStorage.setItem('lib_token', CFG.token);
+    setLoggedIn(true);
+    toast('Autenticado como demo! Agora você pode criar, editar e excluir.', 'success');
+    checkStatus();
+  } catch(e) {
+    toast('Não foi possível conectar à API. Verifique a URL em ⚙ API.', 'error');
+    btn.disabled = false;
+    btn.textContent = '🔑 Entrar como Demo';
+  }
+}
+
+function logout() {
+  CFG.token = '';
+  localStorage.removeItem('lib_token');
+  setLoggedIn(false);
+  toast('Sessão encerrada.', 'success');
+  checkStatus();
+}
+
+function setLoggedIn(logged) {
+  const area = document.getElementById('user-area');
+  const banner = document.getElementById('demo-banner');
+  if (logged) {
+    area.innerHTML = `<div class="user-badge">👤 demo <button onclick="logout()" title="Sair">✕ sair</button></div>`;
+    banner.style.display = 'flex';
+  } else {
+    area.innerHTML = `<button class="btn-demo" id="btn-demo-login" onclick="loginDemo()">🔑 Entrar como Demo</button>`;
+    banner.style.display = 'none';
+  }
+}
+
+/* ─── Status da API ─── */
+async function checkStatus() {
+  const dot   = document.getElementById('status-dot');
+  const label = document.getElementById('status-label');
+  dot.className = 'status-dot';
+  label.textContent = 'verificando…';
+  try {
+    const res = await api('GET', 'autores');
+    if (res.ok || res.status === 401 || res.status === 403) {
+      dot.className = 'status-dot ok';
+      label.textContent = res.ok ? 'API conectada' : 'API online (auth)';
+    } else {
+      throw new Error('status ' + res.status);
+    }
+  } catch {
+    dot.className = 'status-dot error';
+    label.textContent = 'API inacessível';
+  }
+}
+
+/* ─── HTTP ─── */
+async function api(method, path, body) {
+  const base = CFG.url.replace(/\/$/, ''); // remove barra do final
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (CFG.token) headers['Authorization'] = 'Bearer ' + CFG.token;
+
+  const res = await fetch(base + '/' + path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  return res;
+}
+
+/* ─── Toast ─── */
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* ─── Tab ─── */
+function switchTab(tab) {
+  document.getElementById('tab-autores').style.display = tab === 'autores' ? '' : 'none';
+  document.getElementById('tab-livros').style.display  = tab === 'livros'  ? '' : 'none';
+  document.querySelectorAll('.nav-tab').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'autores') || (i === 1 && tab === 'livros'));
+  });
+}
+
+/* ─── Confirm ─── */
+let _confirmFn = null;
+function openConfirm(msg, fn) {
+  document.getElementById('confirm-msg').textContent = msg;
+  _confirmFn = fn;
+  document.getElementById('modal-confirm').style.display = 'flex';
+}
+function closeConfirm() { document.getElementById('modal-confirm').style.display = 'none'; _confirmFn = null; }
+function confirmAction() { if (_confirmFn) _confirmFn(); closeConfirm(); }
+
+/* ─── Helpers ─── */
+function fmtDate(d) {
+  if (!d) return '—';
+  if (Array.isArray(d)) {
+    const [y, m, dd] = d;
+    return `${String(dd).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+  }
+  const [y,m,dd] = d.split('-');
+  return `${dd}/${m}/${y}`;
+}
+function fmtPrice(p) { return p != null ? 'R$ ' + Number(p).toFixed(2).replace('.', ',') : '—'; }
+function badgeGenero(g) {
+  if (!g) return '—';
+  const cls = 'badge badge-' + g.toLowerCase();
+  const labels = { FICCAO:'Ficção', FANTASIA:'Fantasia', MISTERIO:'Mistério', ROMANCE:'Romance', BIOGRAFIA:'Biografia', CIENCIA:'Ciência' };
+  return `<span class="${cls}">${labels[g] || g}</span>`;
+}
+function loading(id, cols) {
+  document.getElementById(id).innerHTML = `<tr><td colspan="${cols}" class="state-msg"><span class="loader"></span></td></tr>`;
+}
+function empty(id, cols, msg) {
+  document.getElementById(id).innerHTML = `<tr><td colspan="${cols}" class="state-msg">${msg}</td></tr>`;
+}
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,"&#39;"); }
+
+/* ════════════════════════════════
+   AUTORES
+════════════════════════════════ */
+let editingAutorId = null;
+
+async function buscarAutores() {
+  loading('autores-body', 4);
+  const nome = document.getElementById('a-nome').value;
+  const nac  = document.getElementById('a-nac').value;
+  const params = new URLSearchParams();
+  if (nome) params.set('nome', nome);
+  if (nac)  params.set('nacionalidade', nac);
+
+  try {
+    const res = await api('GET', 'autores?' + params.toString()); // ← aqui
+    if (!res.ok) {
+      empty('autores-body', 4, 'Erro ao buscar autores.');
+      toast('Erro ' + res.status + (res.status === 403 ? ' — verifique o token JWT' : ''), 'error');
+      return;
+    }
+    const data = await res.json();
+    renderAutores(data);
+  } catch(e) {
+    empty('autores-body', 4, 'Falha de conexão. Verifique as configurações.');
+    toast('Falha de conexão', 'error');
+  }
+}
+
+function limparAutores() {
+  document.getElementById('a-nome').value = '';
+  document.getElementById('a-nac').value  = '';
+  empty('autores-body', 4, 'Clique em "Buscar" para carregar os autores.');
+}
+
+function renderAutores(list) {
+  if (!list.length) { empty('autores-body', 4, 'Nenhum autor encontrado.'); return; }
+  document.getElementById('autores-body').innerHTML = list.map(a => `
+    <tr>
+      <td>${escHtml(a.nome)}</td>
+      <td>${formatarData(a.dataNascimento)}</td>
+      <td>${escHtml(a.nacionalidade)}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="editarAutor(${JSON.stringify(a).replace(/"/g,'&quot;')})">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deletarAutorById('${a.id}','${escHtml(a.nome)}')">Excluir</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openAutorForm() {
+  editingAutorId = null;
+  document.getElementById('autor-modal-title').textContent = 'Novo Autor';
+  document.getElementById('autor-submit-btn').textContent  = 'Cadastrar';
+  document.getElementById('af-nome').value = '';
+  document.getElementById('af-nasc').value = '';
+  document.getElementById('af-nac').value  = '';
+  ['nome','nasc','nac'].forEach(f => document.getElementById(`af-${f}-err`).textContent = '');
+  document.getElementById('modal-autor').style.display = 'flex';
+  setTimeout(() => document.getElementById('af-nome').focus(), 100);
+}
+function closeAutorForm() { document.getElementById('modal-autor').style.display = 'none'; }
+
+function editarAutor(a) {
+  editingAutorId = a.id;
+  document.getElementById('autor-modal-title').textContent = 'Editar Autor';
+  document.getElementById('autor-submit-btn').textContent  = 'Salvar';
+  document.getElementById('af-nome').value = a.nome || '';
+  document.getElementById('af-nasc').value = a.dataNascimento
+  ? new Date(a.dataNascimento).toISOString().slice(0, 10)
+  : '';
+  document.getElementById('af-nac').value  = a.nacionalidade  || '';
+  ['nome','nasc','nac'].forEach(f => document.getElementById(`af-${f}-err`).textContent = '');
+  document.getElementById('modal-autor').style.display = 'flex';
+}
+
+async function submitAutor() {
+  const nome = document.getElementById('af-nome').value.trim();
+  const nasc = document.getElementById('af-nasc').value;
+  const nac  = document.getElementById('af-nac').value.trim();
+  let ok = true;
+  if (!nome) { document.getElementById('af-nome-err').textContent = 'Campo obrigatório'; ok = false; }
+  if (!nasc) { document.getElementById('af-nasc-err').textContent = 'Campo obrigatório'; ok = false; }
+  if (!nac)  { document.getElementById('af-nac-err').textContent  = 'Campo obrigatório'; ok = false; }
+  if (!ok) return;
+
+  const body = { nome, dataNascimento: nasc, nacionalidade: nac };
+  const btn = document.getElementById('autor-submit-btn');
+  btn.disabled = true;
+  try {
+    const res = editingAutorId
+      ? await api('PUT',  `autores/${editingAutorId}`, body)
+      : await api('POST', 'autores', body);
+
+    if (res.status === 201 || res.status === 204) {
+      toast(editingAutorId ? 'Autor atualizado!' : 'Autor cadastrado!', 'success');
+      closeAutorForm();
+      buscarAutores();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      const msg = err.erros ? err.erros.map(e => e.campo + ': ' + e.mensagem).join('; ')
+                            : (err.mensagem || err.message || 'Erro ' + res.status);
+      toast(msg, 'error');
+    }
+  } catch(e) { toast('Falha de conexão', 'error'); }
+  btn.disabled = false;
+}
+
+async function deletarAutorById(id, nome) {
+  openConfirm(`Excluir o autor "${nome}"?`, async () => {
+    try {
+      const res = await api('DELETE', `autores/${id}`);
+      if (res.status === 204) { toast('Autor excluído.', 'success'); buscarAutores(); }
+      else { const d = await res.json().catch(()=>({})); toast(d.mensagem || 'Erro ' + res.status, 'error'); }
+    } catch(e) { toast('Falha de conexão', 'error'); }
+  });
+}
+
+/* ════════════════════════════════
+   LIVROS
+════════════════════════════════ */
+let editingLivroId = null;
+let livrosPagAtual = 0;
+let autorSearchTimer = null;
+
+/* Busca autores para o autocomplete do form de livro */
+async function searchAutores(query) {
+  clearTimeout(autorSearchTimer);
+  const box = document.getElementById('autor-results');
+  document.getElementById('lf-autor-id').value = ''; // invalida seleção anterior
+  if (!query || query.length < 2) { box.style.display = 'none'; return; }
+
+  autorSearchTimer = setTimeout(async () => {
+    try {
+      const res = await api('GET', 'autores?nome=' + encodeURIComponent(query));
+      if (!res.ok) { box.style.display = 'none'; return; }
+      const list = await res.json();
+      if (!list.length) { box.style.display = 'none'; return; }
+      box.innerHTML = list.slice(0,8).map(a =>
+        `<div class="autor-result-item" onclick="selectAutor('${a.id}','${escHtml(a.nome)}')">
+          ${escHtml(a.nome)}<span class="autor-nac">${escHtml(a.nacionalidade)}</span>
+        </div>`).join('');
+      box.style.display = 'block';
+    } catch { box.style.display = 'none'; }
+  }, 300);
+}
+
+function selectAutor(id, nome) {
+  document.getElementById('lf-autor-id').value     = id;
+  document.getElementById('lf-autor-search').value = nome;
+  document.getElementById('autor-results').style.display = 'none';
+  document.getElementById('lf-autor-err').textContent = '';
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.autor-select-wrap')) {
+    document.getElementById('autor-results').style.display = 'none';
+  }
+});
+
+async function buscarLivros(pagina = 0) {
+  livrosPagAtual = pagina;
+  loading('livros-body', 7);
+  const params = new URLSearchParams({ pagina, 'tamanho-pagina': 10 });
+  const titulo = document.getElementById('l-titulo').value;
+  const isbn   = document.getElementById('l-isbn').value;
+  const autor  = document.getElementById('l-autor').value;
+  const genero = document.getElementById('l-genero').value;
+  const ano    = document.getElementById('l-ano').value;
+  if (titulo) params.set('titulo', titulo);
+  if (isbn)   params.set('isbn', isbn);
+  if (autor)  params.set('nome-autor', autor);
+  if (genero) params.set('genero', genero);
+  if (ano)    params.set('ano-publicacao', ano);
+
+  try {
+    const res = await api('GET', 'livros?' + params.toString());
+    if (!res.ok) {
+      empty('livros-body', 7, 'Erro ao buscar livros.');
+      toast('Erro ' + res.status + (res.status === 403 ? ' — verifique o token JWT' : ''), 'error');
+      return;
+    }
+    const page = await res.json();
+    renderLivros(page);
+  } catch(e) {
+    empty('livros-body', 7, 'Falha de conexão. Verifique as configurações.');
+    toast('Falha de conexão', 'error');
+  }
+}
+
+function limparLivros() {
+  ['l-titulo','l-isbn','l-autor','l-ano'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('l-genero').value = '';
+  empty('livros-body', 7, 'Clique em "Buscar" para carregar os livros.');
+  document.getElementById('livros-pagination').innerHTML = '';
+}
+
+function renderLivros(page) {
+  const content = page.content || [];
+  if (!content.length) {
+    empty('livros-body', 7, 'Nenhum livro encontrado.');
+    document.getElementById('livros-pagination').innerHTML = '';
+    return;
+  }
+  document.getElementById('livros-body').innerHTML = content.map(l => `
+    <tr>
+      <td>${escHtml(l.titulo)}</td>
+      <td style="font-size:.8rem;color:var(--muted)">${escHtml(l.isbn)}</td>
+      <td>${l.autor ? escHtml(l.autor.nome) : '—'}</td>
+      <td>${badgeGenero(l.genero)}</td>
+      <td>${fmtDate(l.dataPublicacao)}</td>
+      <td>${fmtPrice(l.preco)}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick='editarLivro(${JSON.stringify(l).replace(/'/g,"&#39;")})'>Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deletarLivro('${l.id}','${escHtml(l.titulo)}')">Excluir</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  // paginação
+  const total = page.totalPages || 1;
+  const cur   = page.number || 0;
+  let pag = `<span>Página ${cur+1} de ${total} · ${page.totalElements} registros</span>`;
+  if (cur > 0)        pag += `<button class="page-btn" onclick="buscarLivros(${cur-1})">‹ Anterior</button>`;
+  for (let i = Math.max(0,cur-2); i <= Math.min(total-1, cur+2); i++)
+    pag += `<button class="page-btn ${i===cur?'active':''}" onclick="buscarLivros(${i})">${i+1}</button>`;
+  if (cur < total-1)  pag += `<button class="page-btn" onclick="buscarLivros(${cur+1})">Próxima ›</button>`;
+  document.getElementById('livros-pagination').innerHTML = pag;
+}
+
+function openLivroForm() {
+  editingLivroId = null;
+  document.getElementById('livro-modal-title').textContent = 'Novo Livro';
+  document.getElementById('livro-submit-btn').textContent  = 'Cadastrar';
+  ['lf-isbn','lf-titulo','lf-data','lf-preco'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('lf-genero').value      = '';
+  document.getElementById('lf-autor-search').value = '';
+  document.getElementById('lf-autor-id').value     = '';
+  document.getElementById('autor-results').style.display = 'none';
+  ['isbn','titulo','data','autor'].forEach(f => document.getElementById(`lf-${f}-err`).textContent = '');
+  document.getElementById('modal-livro').style.display = 'flex';
+}
+function closeLivroForm() { document.getElementById('modal-livro').style.display = 'none'; }
+
+function editarLivro(l) {
+  editingLivroId = l.id;
+  document.getElementById('livro-modal-title').textContent = 'Editar Livro';
+  document.getElementById('livro-submit-btn').textContent  = 'Salvar';
+  document.getElementById('lf-isbn').value    = l.isbn || '';
+  document.getElementById('lf-titulo').value  = l.titulo || '';
+  document.getElementById('lf-data').value    = l.dataPublicacao || '';
+  document.getElementById('lf-genero').value  = l.genero || '';
+  document.getElementById('lf-preco').value   = l.preco || '';
+  document.getElementById('lf-autor-id').value     = l.autor ? l.autor.id : '';
+  document.getElementById('lf-autor-search').value = l.autor ? l.autor.nome : '';
+  document.getElementById('autor-results').style.display = 'none';
+  ['isbn','titulo','data','autor'].forEach(f => document.getElementById(`lf-${f}-err`).textContent = '');
+  document.getElementById('modal-livro').style.display = 'flex';
+}
+
+async function submitLivro() {
+  let isbn = document.getElementById('lf-isbn').value.trim();
+  isbn = isbn.replace(/\s/g,''); 
+  const titulo  = document.getElementById('lf-titulo').value.trim();
+  const data    = document.getElementById('lf-data').value;
+  const genero  = document.getElementById('lf-genero').value;
+  const preco   = document.getElementById('lf-preco').value;
+  const autorId = document.getElementById('lf-autor-id').value.trim();
+  let ok = true;
+  if (!isbn)    { document.getElementById('lf-isbn-err').textContent   = 'Campo obrigatório'; ok = false; }
+  if (!titulo)  { document.getElementById('lf-titulo-err').textContent = 'Campo obrigatório'; ok = false; }
+  if (!data)    { document.getElementById('lf-data-err').textContent   = 'Campo obrigatório'; ok = false; }
+  if (!autorId) { document.getElementById('lf-autor-err').textContent  = 'Selecione um autor da lista'; ok = false; }
+  if (!ok) return;
+
+  const body = { isbn, titulo, dataPublicacao: data, idAutor: autorId };
+  if (genero) body.genero = genero;
+  if (preco)  body.preco  = parseFloat(preco);
+
+  const btn = document.getElementById('livro-submit-btn');
+  btn.disabled = true;
+  try {
+    const res = editingLivroId
+      ? await api('PUT',  `livros/${editingLivroId}`, body)
+      : await api('POST', 'livros', body);
+
+    if (res.status === 201 || res.status === 204) {
+      toast(editingLivroId ? 'Livro atualizado!' : 'Livro cadastrado!', 'success');
+      closeLivroForm();
+      buscarLivros(livrosPagAtual);
+    } else {
+      const err = await res.json().catch(() => ({}));
+      const msg = err.erros ? err.erros.map(e => e.campo + ': ' + e.mensagem).join('; ')
+                            : (err.mensagem || err.message || 'Erro ' + res.status);
+      toast(msg, 'error');
+    }
+  } catch(e) { toast('Falha de conexão', 'error'); }
+  btn.disabled = false;
+}
+
+async function deletarLivro(id, titulo) {
+  openConfirm(`Excluir o livro "${titulo}"?`, async () => {
+    try {
+      const res = await api('DELETE', `livros/${id}`);
+      if (res.status === 204) { toast('Livro excluído.', 'success'); buscarLivros(livrosPagAtual); }
+      else { const d = await res.json().catch(()=>({})); toast(d.mensagem || 'Erro ' + res.status, 'error'); }
+    } catch(e) { toast('Falha de conexão', 'error'); }
+  });
+}
+
+/* ─── Init ─── */
+window.addEventListener('DOMContentLoaded', () => {
+  if (CFG.token) {
+    atualizarAuthArea(true);
+    checkStatus();
+  } else {
+    setTimeout(() => toast('Clique em "▶ Entrar como Demo" para cadastrar e editar!', 'success'), 700);
+  }
+});
+</script>
+</body>
+</html>
